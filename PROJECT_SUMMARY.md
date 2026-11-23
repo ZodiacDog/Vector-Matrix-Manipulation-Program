@@ -76,7 +76,7 @@ vecmatrix/
 │   ├── Real-world applications
 │   └── Symbolic computation demonstrations
 │
-├── setup.py - Package installation
+├── pyproject.toml - Package installation
 ├── requirements.txt - Dependencies
 ├── README.md (500+ lines) - Complete documentation
 ├── QUICKSTART.md - Quick start guide

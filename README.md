@@ -4,7 +4,7 @@
 [![Python](https://img.shields.io/badge/python-3.8+-green.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 
-**The most comprehensive vector and matrix manipulation library**, featuring dual numerical/symbolic computation modes, extensive linear algebra operations, and multiple interfaces (CLI, API, Library).
+A vector and matrix library with numerical (NumPy) and symbolic (SymPy) modes, 50 unique public operations, and library / CLI / HTTP interfaces.
 
 ## 🚀 Features
 
@@ -28,14 +28,11 @@
 ## 📦 Installation
 
 ```bash
-# Basic installation
-pip install -r requirements.txt
-
-# Development installation
+# Install the package (pulls in numpy, scipy, sympy)
 pip install -e .
 
-# Or install directly
-python setup.py install
+# Development extras (pytest)
+pip install -e ".[dev]"
 ```
 
 ## 🎯 Quick Start
@@ -379,14 +376,7 @@ console.log(inverse.result.data);  // [[-2, 1], [1.5, -0.5]]
 ## 🧪 Testing
 
 ```bash
-# Run all tests
 python -m pytest -q
-
-# Run with pytest (more detailed output)
-pytest test_vecmatrix.py -v
-
-# Run with coverage
-pytest test_vecmatrix.py --cov=core --cov-report=html
 ```
 
 ## 🚀 Performance Tips

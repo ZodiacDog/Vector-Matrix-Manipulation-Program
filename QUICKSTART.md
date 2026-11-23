@@ -91,7 +91,7 @@ vecmatrix/
 ├── test_vecmatrix.py    # Comprehensive test suite
 ├── examples.py          # Example usage scripts
 ├── __init__.py          # Package initialization
-├── setup.py             # Installation script
+├── pyproject.toml       # Installation script
 ├── requirements.txt     # Dependencies
 ├── README.md            # Full documentation
 ├── LICENSE              # MIT License
