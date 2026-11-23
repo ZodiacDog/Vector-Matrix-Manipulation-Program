@@ -2,7 +2,7 @@
 
 ## Overview
 
-**VecMatrix** is the most comprehensive vector and matrix manipulation library for Python, designed to be better than any existing solution. It features dual computation modes (numerical and symbolic), 60+ operations, multiple interfaces, and production-grade quality.
+**VecMatrix** is the most comprehensive vector and matrix manipulation library for Python, designed to be better than any existing solution. It features dual computation modes (numerical and symbolic), 50 public operations, multiple interfaces, and production-grade quality.
 
 ## What Makes VecMatrix Superior
 
@@ -117,7 +117,7 @@ vecmatrix/
 
 ### Library Usage
 ```python
-from core import Vector, Matrix
+from vecmatrix import Vector, Matrix
 
 # Solve Ax = b
 A = Matrix([[2, 1], [1, 3]])
@@ -231,7 +231,7 @@ CMD ["python", "api_server.py", "--host", "0.0.0.0", "--port", "8000"]
 
 ### Error Handling
 ```python
-from core import ModeError, DimensionError, SingularMatrixError
+from vecmatrix import ModeError, DimensionError, SingularMatrixError
 
 try:
     result = matrix.inverse()
@@ -245,7 +245,7 @@ except SingularMatrixError:
 - **Lines of Code**: ~2,800 (excluding comments/blanks)
 - **Test Cases**: 61 comprehensive tests
 - **Test Coverage**: ~95% of core functionality
-- **Operations Supported**: 60+
+- **Operations Supported**: 50 unique public names (14 Vector, 36 Matrix, 5 utilities)
 - **Documentation**: 500+ lines in README
 - **Examples**: 12 detailed examples with output
 

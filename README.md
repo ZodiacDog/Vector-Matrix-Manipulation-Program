@@ -1,6 +1,6 @@
 # VecMatrix - Advanced Vector & Matrix Library
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/yourusername/vecmatrix)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/ZodiacDog/Vector-Matrix-Manipulation-Program)
 [![Python](https://img.shields.io/badge/python-3.8+-green.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 
@@ -10,7 +10,7 @@
 
 ### Core Capabilities
 - **Dual Mode Operation**: Seamlessly switch between numerical (NumPy) and symbolic (SymPy) computation
-- **Comprehensive Operations**: 60+ vector and matrix operations
+- **Comprehensive Operations**: 14 Vector methods, 36 Matrix methods, and 5 utilities (50 unique public names)
 - **Type Safety**: Full type hints and validation
 - **Performance Optimized**: Efficient algorithms with scipy integration
 - **Thread Safe**: Production-ready concurrent operation support
@@ -43,7 +43,7 @@ python setup.py install
 ### As a Library
 
 ```python
-from core import Vector, Matrix
+from vecmatrix import Vector, Matrix
 
 # Create vectors
 v1 = Vector([1, 2, 3])
@@ -72,7 +72,7 @@ x = A.solve(b)             # Solution: [1, 2]
 ### Symbolic Mode
 
 ```python
-from core import Vector, Matrix
+from vecmatrix import Vector, Matrix
 import sympy as sp
 
 # Symbolic vectors
@@ -112,7 +112,7 @@ vecmatrix matrix qr '[[1,2],[3,4],[5,6]]' --format latex
 
 ```bash
 # Start the server
-python api_server.py --host localhost --port 8000
+vecmatrix-server --host localhost --port 8000
 
 # Make requests
 curl -X POST http://localhost:8000/vector/dot \
@@ -187,7 +187,7 @@ curl http://localhost:8000/operations
 ### Utility Functions
 
 ```python
-from core import tensor_product, gram_schmidt, matrix_power, matrix_exp, matrix_log
+from vecmatrix import tensor_product, gram_schmidt, matrix_power, matrix_exp, matrix_log
 
 # Tensor (outer) product
 M = tensor_product(v1, v2)
@@ -380,7 +380,7 @@ console.log(inverse.result.data);  // [[-2, 1], [1.5, -0.5]]
 
 ```bash
 # Run all tests
-python test_vecmatrix.py
+python -m pytest -q
 
 # Run with pytest (more detailed output)
 pytest test_vecmatrix.py -v
@@ -418,7 +418,7 @@ with ThreadPoolExecutor(max_workers=4) as executor:
 VecMatrix provides specific exceptions for different error cases:
 
 ```python
-from core import ModeError, DimensionError, SingularMatrixError
+from vecmatrix import ModeError, DimensionError, SingularMatrixError
 
 try:
     v1 = Vector([1, 2, 3])
@@ -441,7 +441,7 @@ Contributions welcome! Please follow these guidelines:
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Write tests for new functionality
-4. Ensure all tests pass (`python test_vecmatrix.py`)
+4. Ensure all tests pass (`python -m pytest -q`)
 5. Commit changes (`git commit -m 'Add amazing feature'`)
 6. Push to branch (`git push origin feature/amazing-feature`)
 7. Open a Pull Request
@@ -458,7 +458,7 @@ MIT License - see LICENSE file for details
 
 ## 📞 Support
 
-- Email: maesonsfarms@gmail.com (be nice or ignored)
+- Email: ml.innovation.research.lab@gmail.com (be nice or ignored)
 
 ---
 

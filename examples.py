@@ -13,7 +13,7 @@ Version: 2.0.0
 
 import numpy as np
 import sympy as sp
-from core import (
+from vecmatrix.core import (
     Vector, Matrix,
     tensor_product, gram_schmidt, matrix_power, matrix_exp, matrix_log
 )

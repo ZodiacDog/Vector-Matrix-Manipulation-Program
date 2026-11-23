@@ -17,7 +17,7 @@ pip install -e .
 
 ```bash
 # Run all tests
-python test_vecmatrix.py
+python -m pytest -q
 
 # Expected output: "Ran 61 tests in X.XXXs - OK"
 ```
@@ -28,7 +28,7 @@ python test_vecmatrix.py
 
 ```python
 # Import the library
-from core import Vector, Matrix
+from vecmatrix import Vector, Matrix
 
 # Vector operations
 v1 = Vector([1, 2, 3])
@@ -50,23 +50,23 @@ print(f"Solution: {x}")  # [1, 2]
 
 ```bash
 # Vector dot product
-python cli.py vector dot '[1,2,3]' '[4,5,6]'
+vecmatrix vector dot '[1,2,3]' '[4,5,6]'
 
 # Matrix inverse
-python cli.py matrix inverse '[[1,2],[3,4]]'
+vecmatrix matrix inverse '[[1,2],[3,4]]'
 
 # Symbolic mode
-python cli.py matrix det '[[a,b],[c,d]]' --symbolic
+vecmatrix matrix det '[[a,b],[c,d]]' --symbolic
 
 # JSON output
-python cli.py matrix eigenvalues '[[1,2],[2,1]]' --format json
+vecmatrix matrix eigenvalues '[[1,2],[2,1]]' --format json
 ```
 
 ### Starting the API Server
 
 ```bash
 # Start server on localhost:8000
-python api_server.py
+vecmatrix-server
 
 # In another terminal, test with curl:
 curl -X POST http://localhost:8000/vector/dot \
@@ -101,7 +101,7 @@ vecmatrix/
 
 ## Key Features
 
-✓ **60+ Operations**: Comprehensive vector and matrix operations
+✓ **50 public operations**: Comprehensive vector and matrix operations
 ✓ **Dual Mode**: Numerical (NumPy) and Symbolic (SymPy) computation
 ✓ **Decompositions**: SVD, QR, LU, Cholesky
 ✓ **Eigenanalysis**: Eigenvalues, eigenvectors

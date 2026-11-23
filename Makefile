@@ -12,17 +12,16 @@ help:
 	@echo "format      : Format code with black"
 
 install:
-	pip install -r requirements.txt
-	pip install -e .
+	pip install -e ".[dev]"
 
 test:
-	python test_vecmatrix.py
+	python -m pytest -q
 
 examples:
 	python examples.py
 
 run-server:
-	python api_server.py --host localhost --port 8000
+	vecmatrix-server --host localhost --port 8000
 
 clean:
 	rm -rf build/
@@ -33,8 +32,8 @@ clean:
 	find . -type f -name "*.pyo" -delete
 
 lint:
-	flake8 core.py cli.py api_server.py test_vecmatrix.py examples.py
-	mypy core.py cli.py api_server.py
+	flake8 vecmatrix tests examples.py
+	mypy vecmatrix
 
 format:
-	black core.py cli.py api_server.py test_vecmatrix.py examples.py
+	black vecmatrix tests examples.py

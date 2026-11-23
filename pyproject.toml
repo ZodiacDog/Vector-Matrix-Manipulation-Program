@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vecmatrix"
+version = "2.0.1"
+description = "Vector and matrix operations with numerical (NumPy) and symbolic (SymPy) modes."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+  { name = "Michael L. McKnight", email = "ml.innovation.research.lab@gmail.com" },
+]
+requires-python = ">=3.8"
+dependencies = [
+  "numpy>=1.20.0",
+  "scipy>=1.7.0",
+  "sympy>=1.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/ZodiacDog/Vector-Matrix-Manipulation-Program"
+Repository = "https://github.com/ZodiacDog/Vector-Matrix-Manipulation-Program"
+
+[project.scripts]
+vecmatrix = "vecmatrix.cli:main"
+vecmatrix-server = "vecmatrix.api_server:main"
+
+[tool.setuptools.packages.find]
+include = ["vecmatrix*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
