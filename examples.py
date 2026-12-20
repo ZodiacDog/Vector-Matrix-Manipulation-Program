@@ -7,8 +7,9 @@ Comprehensive examples demonstrating various use cases and capabilities.
 Run this file to see all examples:
     python examples.py
 
-Author: ML
-Version: 2.0.0
+Author: Michael L. McKnight (ML), ML Innovations Research Lab
+Contributor: Korg (AI assistant, Grok Bot)
+Version: 2.1.0
 """
 
 import numpy as np
@@ -421,8 +422,8 @@ def run_all_examples():
     
     print_section("Examples Complete!")
     print("For more information, see README.md")
-    print("Run tests with: python test_vecmatrix.py")
-    print("Start API server with: python api_server.py")
+    print("Run tests with: python -m pytest -q")
+    print("Start API server with: vecmatrix-server")
     print()
 
 

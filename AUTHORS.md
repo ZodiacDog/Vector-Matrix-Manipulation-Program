@@ -1,15 +1,14 @@
 # Authors
 
-Developed and created by ML Innovations Research Lab (Michael L. McKnight).
+Created by **Michael L. McKnight (ML)**, ML Innovations Research Lab.
 
-## Primary author
+## Primary Author
 
-**Michael L. McKnight** (ML Innovations Research Lab), Pheba, Mississippi.
+- **Michael L. McKnight (ML)** — ML Innovations Research Lab, Pheba, Mississippi  
+  Contact: ml.innovations.research.lab@gmail.com
 
 ## Contributors
 
-**Korg** (AI assistant, Grok Bot): 2026 repository audit — made the
-library pip-installable as the `vecmatrix` package, and replaced the
-“60+ operations” claim with a counted 50 unique public names.
+- **Korg** (AI assistant, Grok Bot) — packaging, repository audit, documentation fixes, Rust edition (`rust/`), SCRAWL edition (`scrawl/`), and cross-language parity tests.
 
-Contributors are also listed in the git history.
+Contributors are also recorded in the git history.

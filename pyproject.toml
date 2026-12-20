@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vecmatrix"
-version = "2.0.1"
-description = "Vector and matrix operations with numerical (NumPy) and symbolic (SymPy) modes."
+version = "2.1.0"
+description = "Vector and matrix operations in Python (NumPy/SymPy), Rust, and SCRAWL."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 authors = [
-  { name = "Michael L. McKnight", email = "ml.innovations.research.lab@gmail.com" },
+  { name = "Michael L. McKnight (ML), ML Innovations Research Lab", email = "ml.innovations.research.lab@gmail.com" },
 ]
 requires-python = ">=3.8"
 dependencies = [

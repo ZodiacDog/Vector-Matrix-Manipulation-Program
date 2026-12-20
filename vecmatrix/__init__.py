@@ -1,8 +1,8 @@
 """
-VecMatrix - Advanced Vector and Matrix Manipulation Library
+VecMatrix - Vector and Matrix Manipulation Library
 ============================================================
 
-A comprehensive library for vector and matrix operations with dual
+A library for vector and matrix operations with dual
 numerical (NumPy) and symbolic (SymPy) computation modes.
 
 Basic usage:
@@ -16,8 +16,9 @@ Basic usage:
     >>> A.det()
     -2.0
 
-Author: ML
-Version: 2.0.0
+Author: Michael L. McKnight (ML), ML Innovations Research Lab
+Contributor: Korg (AI assistant, Grok Bot)
+Version: 2.1.0
 License: MIT
 """
 
@@ -40,8 +41,8 @@ from .core import (
     matrix_log,
 )
 
-__version__ = '2.0.0'
-__author__ = 'ML'
+__version__ = '2.1.0'
+__author__ = 'Michael L. McKnight (ML), ML Innovations Research Lab'
 __license__ = 'MIT'
 
 __all__ = [

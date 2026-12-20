@@ -7,7 +7,7 @@ A REST API server for vector and matrix operations.
 Provides JSON-based interface for integration with other systems.
 
 Usage:
-    python api_server.py [--host HOST] [--port PORT]
+    vecmatrix-server [--host HOST] [--port PORT]
 
 Endpoints:
     POST /vector/<operation>  - Vector operations
@@ -16,8 +16,9 @@ Endpoints:
     GET  /operations          - List all available operations
     GET  /health              - Health check
 
-Author: ML
-Version: 2.0.0
+Author: Michael L. McKnight (ML), ML Innovations Research Lab
+Contributor: Korg (AI assistant, Grok Bot)
+Version: 2.1.0
 """
 
 import sys
@@ -266,7 +267,7 @@ class APIHandler(BaseHTTPRequestHandler):
         if path == '/health':
             self._send_json({
                 'status': 'healthy',
-                'version': '2.0.0'
+                'version': '2.1.0'
             })
         
         elif path == '/operations':
@@ -344,7 +345,7 @@ def run_server(host: str = 'localhost', port: int = 8000):
     server_address = (host, port)
     httpd = HTTPServer(server_address, APIHandler)
     
-    print(f"VecMatrix API Server v2.0.0")
+    print("VecMatrix API Server v2.1.0")
     print(f"Listening on http://{host}:{port}")
     print(f"Endpoints:")
     print(f"  GET  /health          - Health check")

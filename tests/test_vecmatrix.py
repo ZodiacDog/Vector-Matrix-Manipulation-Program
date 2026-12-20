@@ -5,11 +5,12 @@ VecMatrix Test Suite
 Comprehensive tests for all vector and matrix operations.
 
 Run tests:
-    python test_vecmatrix.py
-    python -m pytest test_vecmatrix.py -v
+    python -m pytest -q
+    python -m pytest tests/test_vecmatrix.py -v
 
-Author: ML
-Version: 2.0.0
+Author: Michael L. McKnight (ML), ML Innovations Research Lab
+Contributor: Korg (AI assistant, Grok Bot)
+Version: 2.1.0
 """
 
 import unittest

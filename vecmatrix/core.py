@@ -2,7 +2,7 @@
 VecMatrix Core Library
 ======================
 
-A comprehensive, production-grade vector and matrix manipulation library
+A vector and matrix manipulation library
 supporting both numerical (NumPy) and symbolic (SymPy) computation modes.
 
 Features:
@@ -10,11 +10,12 @@ Features:
 - Comprehensive linear algebra operations
 - Automatic mode detection
 - Type safety and validation
-- Performance optimized
-- Thread-safe operations
+- Input validation and typed exceptions
+- Pure-functional return values on most operations
 
-Author: ML
-Version: 2.0.0
+Author: Michael L. McKnight (ML), ML Innovations Research Lab
+Contributor: Korg (AI assistant, Grok Bot)
+Version: 2.1.0
 License: MIT
 """
 
