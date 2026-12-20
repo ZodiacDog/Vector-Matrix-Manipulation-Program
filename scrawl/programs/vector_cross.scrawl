@@ -1,0 +1,206 @@
+# ===============================================================
+# VecMatrix 2.1.0 · vector_cross.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 3D non-negative integer cross product a x b. Yields [sign, |val|] for x,y,z (0=non-neg, 1=neg). Sample: [1,2,3] x [4,5,6] -> [1,3,0,6,1,3].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+R9 = state.compare_and_swap(R5, expected=0, new=5)
+R9 = state.compare_and_swap(R6, expected=0, new=6)
+# @inputs-end
+
+# Helper pattern: compute p = A*B into R20, q = C*D into R21, then lockstep subtract R20 - R21.
+# --- X component: R2*R6 - R3*R5 ---
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+R15 = state.load(addr=6)
+if R15: goto x1_o else: goto x1_c
+x1_o:
+R16 = state.load(addr=2)
+if R16: goto x1_i else: goto x1_n
+x1_i:
+loop R10: goto x1_in
+x1_in:
+loop R16: goto x1_i
+x1_n:
+loop R15: goto x1_o
+x1_c:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto x1_f else: goto x2_s
+x1_f:
+loop R20: goto x1_fn
+x1_fn:
+loop R10: goto x1_f
+
+x2_s:
+R9 = state.compare_and_swap(R11, expected=0, new=1000)
+R15 = state.load(addr=5)
+if R15: goto x2_o else: goto x2_c
+x2_o:
+R16 = state.load(addr=3)
+if R16: goto x2_i else: goto x2_n
+x2_i:
+loop R11: goto x2_in
+x2_in:
+loop R16: goto x2_i
+x2_n:
+loop R15: goto x2_o
+x2_c:
+R9 = state.compare_and_swap(R21, expected=0, new=1000)
+if R11: goto x2_f else: goto x_sub
+x2_f:
+loop R21: goto x2_fn
+x2_fn:
+loop R11: goto x2_f
+
+x_sub:
+if R20: goto x_cb else: goto x_az
+x_cb:
+if R21: goto x_dec else: goto x_pos
+x_dec:
+loop R20: goto x_decb
+x_decb:
+loop R21: goto x_sub
+if R20: goto x_pos else: goto x_az
+x_az:
+if R21: goto x_neg else: goto x_pos
+x_neg:
+R9 = state.compare_and_swap(R30, expected=0, new=1)
+yield R30
+yield R21
+if R30: goto y_start else: goto y_start
+x_pos:
+yield R0
+yield R20
+
+# --- Y component: R3*R4 - R1*R6 ---
+y_start:
+R9 = state.compare_and_swap(R12, expected=0, new=1000)
+R15 = state.load(addr=4)
+if R15: goto y1_o else: goto y1_c
+y1_o:
+R16 = state.load(addr=3)
+if R16: goto y1_i else: goto y1_n
+y1_i:
+loop R12: goto y1_in
+y1_in:
+loop R16: goto y1_i
+y1_n:
+loop R15: goto y1_o
+y1_c:
+R9 = state.compare_and_swap(R22, expected=0, new=1000)
+if R12: goto y1_f else: goto y2_s
+y1_f:
+loop R22: goto y1_fn
+y1_fn:
+loop R12: goto y1_f
+
+y2_s:
+R9 = state.compare_and_swap(R13, expected=0, new=1000)
+R15 = state.load(addr=6)
+if R15: goto y2_o else: goto y2_c
+y2_o:
+R16 = state.load(addr=1)
+if R16: goto y2_i else: goto y2_n
+y2_i:
+loop R13: goto y2_in
+y2_in:
+loop R16: goto y2_i
+y2_n:
+loop R15: goto y2_o
+y2_c:
+R9 = state.compare_and_swap(R23, expected=0, new=1000)
+if R13: goto y2_f else: goto y_sub
+y2_f:
+loop R23: goto y2_fn
+y2_fn:
+loop R13: goto y2_f
+
+y_sub:
+if R22: goto y_cb else: goto y_az
+y_cb:
+if R23: goto y_dec else: goto y_pos
+y_dec:
+loop R22: goto y_decb
+y_decb:
+loop R23: goto y_sub
+if R22: goto y_pos else: goto y_az
+y_az:
+if R23: goto y_neg else: goto y_pos
+y_neg:
+R9 = state.compare_and_swap(R31, expected=0, new=1)
+yield R31
+yield R23
+if R31: goto z_start else: goto z_start
+y_pos:
+yield R0
+yield R22
+
+# --- Z component: R1*R5 - R2*R4 ---
+z_start:
+R9 = state.compare_and_swap(R14, expected=0, new=1000)
+R15 = state.load(addr=5)
+if R15: goto z1_o else: goto z1_c
+z1_o:
+R16 = state.load(addr=1)
+if R16: goto z1_i else: goto z1_n
+z1_i:
+loop R14: goto z1_in
+z1_in:
+loop R16: goto z1_i
+z1_n:
+loop R15: goto z1_o
+z1_c:
+R9 = state.compare_and_swap(R24, expected=0, new=1000)
+if R14: goto z1_f else: goto z2_s
+z1_f:
+loop R24: goto z1_fn
+z1_fn:
+loop R14: goto z1_f
+
+z2_s:
+R9 = state.compare_and_swap(R17, expected=0, new=1000)
+R15 = state.load(addr=4)
+if R15: goto z2_o else: goto z2_c
+z2_o:
+R16 = state.load(addr=2)
+if R16: goto z2_i else: goto z2_n
+z2_i:
+loop R17: goto z2_in
+z2_in:
+loop R16: goto z2_i
+z2_n:
+loop R15: goto z2_o
+z2_c:
+R9 = state.compare_and_swap(R25, expected=0, new=1000)
+if R17: goto z2_f else: goto z_sub
+z2_f:
+loop R25: goto z2_fn
+z2_fn:
+loop R17: goto z2_f
+
+z_sub:
+if R24: goto z_cb else: goto z_az
+z_cb:
+if R25: goto z_dec else: goto z_pos
+z_dec:
+loop R24: goto z_decb
+z_decb:
+loop R25: goto z_sub
+if R24: goto z_pos else: goto z_az
+z_az:
+if R25: goto z_neg else: goto z_pos
+z_neg:
+R9 = state.compare_and_swap(R32, expected=0, new=1)
+yield R32
+yield R25
+halt
+z_pos:
+yield R0
+yield R24
+halt

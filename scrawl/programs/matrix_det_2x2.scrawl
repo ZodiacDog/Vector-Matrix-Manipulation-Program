@@ -1,0 +1,79 @@
+# ===============================================================
+# VecMatrix 2.1.0 · matrix_det_2x2.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 2x2 non-negative integer determinant a*d - b*c. Yields [sign, |det|] (0=non-neg, 1=neg). Sample: [[1,2],[3,4]] -> [1, 2] (-2).
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+# @inputs-end
+
+# R20 = R1 * R4
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+R15 = state.load(addr=4)
+if R15: goto p1_o else: goto p1_c
+p1_o:
+R16 = state.load(addr=1)
+if R16: goto p1_i else: goto p1_n
+p1_i:
+loop R10: goto p1_in
+p1_in:
+loop R16: goto p1_i
+p1_n:
+loop R15: goto p1_o
+p1_c:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto p1_f else: goto p2_s
+p1_f:
+loop R20: goto p1_fn
+p1_fn:
+loop R10: goto p1_f
+
+# R21 = R2 * R3
+p2_s:
+R9 = state.compare_and_swap(R11, expected=0, new=1000)
+R15 = state.load(addr=3)
+if R15: goto p2_o else: goto p2_c
+p2_o:
+R16 = state.load(addr=2)
+if R16: goto p2_i else: goto p2_n
+p2_i:
+loop R11: goto p2_in
+p2_in:
+loop R16: goto p2_i
+p2_n:
+loop R15: goto p2_o
+p2_c:
+R9 = state.compare_and_swap(R21, expected=0, new=1000)
+if R11: goto p2_f else: goto sub_l
+p2_f:
+loop R21: goto p2_fn
+p2_fn:
+loop R11: goto p2_f
+
+# R20 - R21
+sub_l:
+if R20: goto cb else: goto az
+cb:
+if R21: goto dec else: goto pos
+dec:
+loop R20: goto decb
+decb:
+loop R21: goto sub_l
+if R20: goto pos else: goto az
+az:
+if R21: goto neg else: goto pos
+neg:
+R9 = state.compare_and_swap(R30, expected=0, new=1)
+yield R30
+yield R21
+halt
+pos:
+yield R0
+yield R20
+halt

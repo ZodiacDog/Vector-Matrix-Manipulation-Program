@@ -1,0 +1,86 @@
+# ===============================================================
+# VecMatrix 2.1.0 · vector_add.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 3D non-negative integer vector addition (sum <= 1000). Sample: [1,2,3] + [4,5,6] -> [5,7,9].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+R9 = state.compare_and_swap(R5, expected=0, new=5)
+R9 = state.compare_and_swap(R6, expected=0, new=6)
+# @inputs-end
+
+# Component 0: R20 = R1 + R4
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+if R1: goto c0_a else: goto c0_b
+c0_a:
+loop R10: goto c0_a_next
+c0_a_next:
+loop R1: goto c0_a
+c0_b:
+if R4: goto c0_b_loop else: goto c0_comp
+c0_b_loop:
+loop R10: goto c0_b_next
+c0_b_next:
+loop R4: goto c0_b_loop
+c0_comp:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto c0_fin else: goto c0_done
+c0_fin:
+loop R20: goto c0_fin_next
+c0_fin_next:
+loop R10: goto c0_fin
+c0_done:
+yield R20
+
+# Component 1: R21 = R2 + R5
+R9 = state.compare_and_swap(R11, expected=0, new=1000)
+if R2: goto c1_a else: goto c1_b
+c1_a:
+loop R11: goto c1_a_next
+c1_a_next:
+loop R2: goto c1_a
+c1_b:
+if R5: goto c1_b_loop else: goto c1_comp
+c1_b_loop:
+loop R11: goto c1_b_next
+c1_b_next:
+loop R5: goto c1_b_loop
+c1_comp:
+R9 = state.compare_and_swap(R21, expected=0, new=1000)
+if R11: goto c1_fin else: goto c1_done
+c1_fin:
+loop R21: goto c1_fin_next
+c1_fin_next:
+loop R11: goto c1_fin
+c1_done:
+yield R21
+
+# Component 2: R22 = R3 + R6
+R9 = state.compare_and_swap(R12, expected=0, new=1000)
+if R3: goto c2_a else: goto c2_b
+c2_a:
+loop R12: goto c2_a_next
+c2_a_next:
+loop R3: goto c2_a
+c2_b:
+if R6: goto c2_b_loop else: goto c2_comp
+c2_b_loop:
+loop R12: goto c2_b_next
+c2_b_next:
+loop R6: goto c2_b_loop
+c2_comp:
+R9 = state.compare_and_swap(R22, expected=0, new=1000)
+if R12: goto c2_fin else: goto c2_done
+c2_fin:
+loop R22: goto c2_fin_next
+c2_fin_next:
+loop R12: goto c2_fin
+c2_done:
+yield R22
+halt

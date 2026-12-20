@@ -1,0 +1,64 @@
+# ===============================================================
+# VecMatrix 2.1.0 · vector_norm_sq.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 3D non-negative integer squared Euclidean norm ||v||^2 (<= 1000). Sample: [3,4,0] -> [25].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=3)
+R9 = state.compare_and_swap(R2, expected=0, new=4)
+R9 = state.compare_and_swap(R3, expected=0, new=0)
+# @inputs-end
+
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+
+R15 = state.load(addr=1)
+if R15: goto n0_outer else: goto n1_start
+n0_outer:
+R16 = state.load(addr=1)
+if R16: goto n0_inner else: goto n0_next
+n0_inner:
+loop R10: goto n0_in_next
+n0_in_next:
+loop R16: goto n0_inner
+n0_next:
+loop R15: goto n0_outer
+
+n1_start:
+R15 = state.load(addr=2)
+if R15: goto n1_outer else: goto n2_start
+n1_outer:
+R16 = state.load(addr=2)
+if R16: goto n1_inner else: goto n1_next
+n1_inner:
+loop R10: goto n1_in_next
+n1_in_next:
+loop R16: goto n1_inner
+n1_next:
+loop R15: goto n1_outer
+
+n2_start:
+R15 = state.load(addr=3)
+if R15: goto n2_outer else: goto comp
+n2_outer:
+R16 = state.load(addr=3)
+if R16: goto n2_inner else: goto n2_next
+n2_inner:
+loop R10: goto n2_in_next
+n2_in_next:
+loop R16: goto n2_inner
+n2_next:
+loop R15: goto n2_outer
+
+comp:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto fin else: goto done
+fin:
+loop R20: goto fin_next
+fin_next:
+loop R10: goto fin
+done:
+yield R20
+halt

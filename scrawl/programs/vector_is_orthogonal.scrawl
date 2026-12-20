@@ -1,0 +1,38 @@
+# ===============================================================
+# VecMatrix 2.1.0 · vector_is_orthogonal.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 3D non-negative integer orthogonality test. Yields [1] if a.b == 0 else [0]. Sample: [1,0,0] . [0,1,0] -> [1].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=0)
+R9 = state.compare_and_swap(R3, expected=0, new=0)
+R9 = state.compare_and_swap(R4, expected=0, new=0)
+R9 = state.compare_and_swap(R5, expected=0, new=1)
+R9 = state.compare_and_swap(R6, expected=0, new=0)
+# @inputs-end
+
+# For non-negative integers, a.b == 0 iff (a0==0 or b0==0) and (a1==0 or b1==0) and (a2==0 or b2==0)
+if R1: goto c0_b else: goto c1
+c0_b:
+if R4: goto not_orth else: goto c1
+c1:
+if R2: goto c1_b else: goto c2
+c1_b:
+if R5: goto not_orth else: goto c2
+c2:
+if R3: goto c2_b else: goto orth
+c2_b:
+if R6: goto not_orth else: goto orth
+
+orth:
+R9 = state.compare_and_swap(R20, expected=0, new=1)
+yield R20
+halt
+
+not_orth:
+yield R0
+halt

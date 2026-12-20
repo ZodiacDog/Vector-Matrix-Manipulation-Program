@@ -1,0 +1,67 @@
+# ===============================================================
+# VecMatrix 2.1.0 · vector_dot.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 3D non-negative integer dot product (dot <= 1000). Sample: [1,2,3] . [4,5,6] -> [32].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+R9 = state.compare_and_swap(R5, expected=0, new=5)
+R9 = state.compare_and_swap(R6, expected=0, new=6)
+# @inputs-end
+
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+
+# Add R1 * R4 into complement R10
+if R4: goto d0_outer else: goto d1_start
+d0_outer:
+R16 = state.load(addr=1)
+if R16: goto d0_inner else: goto d0_next
+d0_inner:
+loop R10: goto d0_in_next
+d0_in_next:
+loop R16: goto d0_inner
+d0_next:
+loop R4: goto d0_outer
+
+# Add R2 * R5
+d1_start:
+if R5: goto d1_outer else: goto d2_start
+d1_outer:
+R16 = state.load(addr=2)
+if R16: goto d1_inner else: goto d1_next
+d1_inner:
+loop R10: goto d1_in_next
+d1_in_next:
+loop R16: goto d1_inner
+d1_next:
+loop R5: goto d1_outer
+
+# Add R3 * R6
+d2_start:
+if R6: goto d2_outer else: goto comp
+d2_outer:
+R16 = state.load(addr=3)
+if R16: goto d2_inner else: goto d2_next
+d2_inner:
+loop R10: goto d2_in_next
+d2_in_next:
+loop R16: goto d2_inner
+d2_next:
+loop R6: goto d2_outer
+
+comp:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto fin else: goto done
+fin:
+loop R20: goto fin_next
+fin_next:
+loop R10: goto fin
+done:
+yield R20
+halt

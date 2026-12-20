@@ -1,0 +1,159 @@
+# ===============================================================
+# VecMatrix 2.1.0 · matrix_multiply_2x2.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 2x2 non-negative integer matrix multiplication C = A * B (entries <= 1000). Sample: [[1,2],[3,4]] * [[5,6],[7,8]] -> [19,22,43,50].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+R9 = state.compare_and_swap(R5, expected=0, new=5)
+R9 = state.compare_and_swap(R6, expected=0, new=6)
+R9 = state.compare_and_swap(R7, expected=0, new=7)
+R9 = state.compare_and_swap(R8, expected=0, new=8)
+# @inputs-end
+
+# c00 = R1*R5 + R2*R7
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+R15 = state.load(addr=5)
+if R15: goto c00a_o else: goto c00b_s
+c00a_o:
+R16 = state.load(addr=1)
+if R16: goto c00a_i else: goto c00a_n
+c00a_i:
+loop R10: goto c00a_in
+c00a_in:
+loop R16: goto c00a_i
+c00a_n:
+loop R15: goto c00a_o
+c00b_s:
+R15 = state.load(addr=7)
+if R15: goto c00b_o else: goto c00_c
+c00b_o:
+R16 = state.load(addr=2)
+if R16: goto c00b_i else: goto c00b_n
+c00b_i:
+loop R10: goto c00b_in
+c00b_in:
+loop R16: goto c00b_i
+c00b_n:
+loop R15: goto c00b_o
+c00_c:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto c00_f else: goto c00_d
+c00_f:
+loop R20: goto c00_fn
+c00_fn:
+loop R10: goto c00_f
+c00_d:
+yield R20
+
+# c01 = R1*R6 + R2*R8
+R9 = state.compare_and_swap(R11, expected=0, new=1000)
+R15 = state.load(addr=6)
+if R15: goto c01a_o else: goto c01b_s
+c01a_o:
+R16 = state.load(addr=1)
+if R16: goto c01a_i else: goto c01a_n
+c01a_i:
+loop R11: goto c01a_in
+c01a_in:
+loop R16: goto c01a_i
+c01a_n:
+loop R15: goto c01a_o
+c01b_s:
+R15 = state.load(addr=8)
+if R15: goto c01b_o else: goto c01_c
+c01b_o:
+R16 = state.load(addr=2)
+if R16: goto c01b_i else: goto c01b_n
+c01b_i:
+loop R11: goto c01b_in
+c01b_in:
+loop R16: goto c01b_i
+c01b_n:
+loop R15: goto c01b_o
+c01_c:
+R9 = state.compare_and_swap(R21, expected=0, new=1000)
+if R11: goto c01_f else: goto c01_d
+c01_f:
+loop R21: goto c01_fn
+c01_fn:
+loop R11: goto c01_f
+c01_d:
+yield R21
+
+# c10 = R3*R5 + R4*R7
+R9 = state.compare_and_swap(R12, expected=0, new=1000)
+R15 = state.load(addr=5)
+if R15: goto c10a_o else: goto c10b_s
+c10a_o:
+R16 = state.load(addr=3)
+if R16: goto c10a_i else: goto c10a_n
+c10a_i:
+loop R12: goto c10a_in
+c10a_in:
+loop R16: goto c10a_i
+c10a_n:
+loop R15: goto c10a_o
+c10b_s:
+R15 = state.load(addr=7)
+if R15: goto c10b_o else: goto c10_c
+c10b_o:
+R16 = state.load(addr=4)
+if R16: goto c10b_i else: goto c10b_n
+c10b_i:
+loop R12: goto c10b_in
+c10b_in:
+loop R16: goto c10b_i
+c10b_n:
+loop R15: goto c10b_o
+c10_c:
+R9 = state.compare_and_swap(R22, expected=0, new=1000)
+if R12: goto c10_f else: goto c10_d
+c10_f:
+loop R22: goto c10_fn
+c10_fn:
+loop R12: goto c10_f
+c10_d:
+yield R22
+
+# c11 = R3*R6 + R4*R8
+R9 = state.compare_and_swap(R13, expected=0, new=1000)
+R15 = state.load(addr=6)
+if R15: goto c11a_o else: goto c11b_s
+c11a_o:
+R16 = state.load(addr=3)
+if R16: goto c11a_i else: goto c11a_n
+c11a_i:
+loop R13: goto c11a_in
+c11a_in:
+loop R16: goto c11a_i
+c11a_n:
+loop R15: goto c11a_o
+c11b_s:
+R15 = state.load(addr=8)
+if R15: goto c11b_o else: goto c11_c
+c11b_o:
+R16 = state.load(addr=4)
+if R16: goto c11b_i else: goto c11b_n
+c11b_i:
+loop R13: goto c11b_in
+c11b_in:
+loop R16: goto c11b_i
+c11b_n:
+loop R15: goto c11b_o
+c11_c:
+R9 = state.compare_and_swap(R23, expected=0, new=1000)
+if R13: goto c11_f else: goto c11_d
+c11_f:
+loop R23: goto c11_fn
+c11_fn:
+loop R13: goto c11_f
+c11_d:
+yield R23
+halt

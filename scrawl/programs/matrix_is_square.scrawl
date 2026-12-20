@@ -1,0 +1,31 @@
+# ===============================================================
+# VecMatrix 2.1.0 · matrix_is_square.scrawl · SCRAWL (ROSETTA v1.4.0)
+# Matrix square predicate (rows == cols). Yields [1] if square else [0]. Sample: 3x3 -> [1].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=3)
+R9 = state.compare_and_swap(R2, expected=0, new=3)
+# @inputs-end
+
+eq_l:
+if R1: goto cb else: goto az
+cb:
+if R2: goto dec else: goto neq
+dec:
+loop R1: goto decb
+decb:
+loop R2: goto eq_l
+if R1: goto neq else: goto az
+az:
+if R2: goto neq else: goto eq
+eq:
+R9 = state.compare_and_swap(R20, expected=0, new=1)
+yield R20
+halt
+neq:
+yield R0
+halt

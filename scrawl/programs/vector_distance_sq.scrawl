@@ -1,0 +1,117 @@
+# ===============================================================
+# VecMatrix 2.1.0 · vector_distance_sq.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 3D non-negative integer squared Euclidean distance ||a - b||^2 (<= 1000). Sample: [1,2,3] to [4,6,3] -> [25].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+R9 = state.compare_and_swap(R5, expected=0, new=6)
+R9 = state.compare_and_swap(R6, expected=0, new=3)
+# @inputs-end
+
+# d0 = |R1 - R4| into R21
+d0_l:
+if R1: goto d0_cb else: goto d0_az
+d0_cb:
+if R4: goto d0_dec else: goto d0_use_a
+d0_dec:
+loop R1: goto d0_decb
+d0_decb:
+loop R4: goto d0_l
+if R1: goto d0_use_a else: goto d0_az
+d0_az:
+R21 = state.load(addr=4)
+if R0: goto d1_l else: goto d1_l
+d0_use_a:
+R21 = state.load(addr=1)
+
+# d1 = |R2 - R5| into R22
+d1_l:
+if R2: goto d1_cb else: goto d1_az
+d1_cb:
+if R5: goto d1_dec else: goto d1_use_a
+d1_dec:
+loop R2: goto d1_decb
+d1_decb:
+loop R5: goto d1_l
+if R2: goto d1_use_a else: goto d1_az
+d1_az:
+R22 = state.load(addr=5)
+if R0: goto d2_l else: goto d2_l
+d1_use_a:
+R22 = state.load(addr=2)
+
+# d2 = |R3 - R6| into R23
+d2_l:
+if R3: goto d2_cb else: goto d2_az
+d2_cb:
+if R6: goto d2_dec else: goto d2_use_a
+d2_dec:
+loop R3: goto d2_decb
+d2_decb:
+loop R6: goto d2_l
+if R3: goto d2_use_a else: goto d2_az
+d2_az:
+R23 = state.load(addr=6)
+if R0: goto sq_start else: goto sq_start
+d2_use_a:
+R23 = state.load(addr=3)
+
+# Sum of squares: d0^2 + d1^2 + d2^2
+sq_start:
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+
+R15 = state.load(addr=21)
+if R15: goto s0_o else: goto s1_s
+s0_o:
+R16 = state.load(addr=21)
+if R16: goto s0_i else: goto s0_n
+s0_i:
+loop R10: goto s0_in
+s0_in:
+loop R16: goto s0_i
+s0_n:
+loop R15: goto s0_o
+
+s1_s:
+R15 = state.load(addr=22)
+if R15: goto s1_o else: goto s2_s
+s1_o:
+R16 = state.load(addr=22)
+if R16: goto s1_i else: goto s1_n
+s1_i:
+loop R10: goto s1_in
+s1_in:
+loop R16: goto s1_i
+s1_n:
+loop R15: goto s1_o
+
+s2_s:
+R15 = state.load(addr=23)
+if R15: goto s2_o else: goto comp
+s2_o:
+R16 = state.load(addr=23)
+if R16: goto s2_i else: goto s2_n
+s2_i:
+loop R10: goto s2_in
+s2_in:
+loop R16: goto s2_i
+s2_n:
+loop R15: goto s2_o
+
+comp:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto fin else: goto done
+fin:
+loop R20: goto fin_next
+fin_next:
+loop R10: goto fin
+done:
+yield R20
+halt

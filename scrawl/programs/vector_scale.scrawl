@@ -1,0 +1,84 @@
+# ===============================================================
+# VecMatrix 2.1.0 · vector_scale.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 3D non-negative integer vector scaling (product <= 1000). Sample: [1,2,3] * 4 -> [4,8,12].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+# @inputs-end
+
+# Component 0: R1 * R4
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+R15 = state.load(addr=4)
+if R15: goto m0_outer else: goto m0_comp
+m0_outer:
+R16 = state.load(addr=1)
+if R16: goto m0_inner else: goto m0_next
+m0_inner:
+loop R10: goto m0_in_next
+m0_in_next:
+loop R16: goto m0_inner
+m0_next:
+loop R15: goto m0_outer
+m0_comp:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto m0_fin else: goto m0_done
+m0_fin:
+loop R20: goto m0_fin_next
+m0_fin_next:
+loop R10: goto m0_fin
+m0_done:
+yield R20
+
+# Component 1: R2 * R4
+R9 = state.compare_and_swap(R11, expected=0, new=1000)
+R15 = state.load(addr=4)
+if R15: goto m1_outer else: goto m1_comp
+m1_outer:
+R16 = state.load(addr=2)
+if R16: goto m1_inner else: goto m1_next
+m1_inner:
+loop R11: goto m1_in_next
+m1_in_next:
+loop R16: goto m1_inner
+m1_next:
+loop R15: goto m1_outer
+m1_comp:
+R9 = state.compare_and_swap(R21, expected=0, new=1000)
+if R11: goto m1_fin else: goto m1_done
+m1_fin:
+loop R21: goto m1_fin_next
+m1_fin_next:
+loop R11: goto m1_fin
+m1_done:
+yield R21
+
+# Component 2: R3 * R4
+R9 = state.compare_and_swap(R12, expected=0, new=1000)
+R15 = state.load(addr=4)
+if R15: goto m2_outer else: goto m2_comp
+m2_outer:
+R16 = state.load(addr=3)
+if R16: goto m2_inner else: goto m2_next
+m2_inner:
+loop R12: goto m2_in_next
+m2_in_next:
+loop R16: goto m2_inner
+m2_next:
+loop R15: goto m2_outer
+m2_comp:
+R9 = state.compare_and_swap(R22, expected=0, new=1000)
+if R12: goto m2_fin else: goto m2_done
+m2_fin:
+loop R22: goto m2_fin_next
+m2_fin_next:
+loop R12: goto m2_fin
+m2_done:
+yield R22
+halt

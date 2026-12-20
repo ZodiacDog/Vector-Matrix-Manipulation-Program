@@ -1,0 +1,26 @@
+# ===============================================================
+# VecMatrix 2.1.0 · tensor_pipeline.scrawl · SCRAWL (ROSETTA v1.4.0)
+# Native SCRAWL tensor-register pipeline (T_FILL, T_COMPOSE DOT/HADAMARD, T_NORM, T_REDUCE, T_COPY, T_COMPARE). Yields [1, 1, 1] when all checks match.
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+TR0 = tensor.fill(value=3.0)
+TR1 = tensor.fill(value=4.0)
+TR2 = tensor.compose(TR0, TR1, mode=DOT)
+TR3 = tensor.fill(value=12.0)
+R1 = tensor.compare(TR2, TR3)
+yield R1
+
+TR4 = tensor.compose(TR0, TR1, mode=HADAMARD)
+TR5 = tensor.reduce(TR4, op=SUM)
+R2 = tensor.compare(TR5, TR3)
+yield R2
+
+TR6 = tensor.copy(TR0)
+TR7 = tensor.normalize(TR6, mode=L2)
+TR8 = tensor.fill(value=1.0)
+R3 = tensor.compare(TR7, TR8)
+yield R3
+halt

@@ -1,0 +1,37 @@
+# ===============================================================
+# VecMatrix 2.1.0 · matrix_trace.scrawl · SCRAWL (ROSETTA v1.4.0)
+# 2x2 non-negative integer matrix trace (<= 1000). Sample: [[1,2],[3,4]] -> [5].
+# Author: Michael L. McKnight (ML), ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com
+# Contributor: Korg (AI assistant, Grok Bot) · MIT License
+# ===============================================================
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
+R9 = state.compare_and_swap(R3, expected=0, new=3)
+R9 = state.compare_and_swap(R4, expected=0, new=4)
+# @inputs-end
+
+R9 = state.compare_and_swap(R10, expected=0, new=1000)
+if R1: goto t_a else: goto t_b
+t_a:
+loop R10: goto t_an
+t_an:
+loop R1: goto t_a
+t_b:
+if R4: goto t_bl else: goto comp
+t_bl:
+loop R10: goto t_bn
+t_bn:
+loop R4: goto t_bl
+comp:
+R9 = state.compare_and_swap(R20, expected=0, new=1000)
+if R10: goto fin else: goto done
+fin:
+loop R20: goto fin_n
+fin_n:
+loop R10: goto fin
+done:
+yield R20
+halt
