@@ -10,7 +10,7 @@ Run tests:
 
 Author: Michael L. McKnight (ML), ML Innovations Research Lab
 Contributor: Korg (AI assistant, Grok Bot)
-Version: 2.1.0
+Version: 2.2.0
 """
 
 import unittest
@@ -286,14 +286,22 @@ class TestMatrix(unittest.TestCase):
         np.testing.assert_array_almost_equal(QtQ.data, np.eye(QtQ.shape[0]), decimal=10)
     
     def test_lu(self):
-        """Test LU decomposition"""
-        m = Matrix([[1, 2], [3, 4]])
-        L, U = m.lu()
-        
-        # Check that L*U ≈ M (up to permutation)
-        reconstructed = L.multiply(U)
-        # LU decomposition may involve row permutations
-        self.assertEqual(reconstructed.shape, m.shape)
+        """Test pivoted LU decomposition returns (P, L, U) with P @ L @ U == A"""
+        for data in [
+            [[1, 2], [3, 4]],
+            [[0, 1], [2, 3]],
+            [[0, 2, 1], [1, 3, 2], [2, 1, 4]],
+        ]:
+            m = Matrix(data)
+            P, L, U = m.lu()
+            reconstructed = P.multiply(L).multiply(U)
+            np.testing.assert_array_almost_equal(reconstructed.data, m.data)
+
+        # Symbolic LU with pivot swap
+        ms = Matrix([[0, 1], [2, 3]], symbolic=True)
+        Ps, Ls, Us = ms.lu()
+        recs = Ps.multiply(Ls).multiply(Us)
+        self.assertEqual(recs.data, ms.data)
     
     def test_cholesky(self):
         """Test Cholesky decomposition"""
@@ -523,6 +531,91 @@ def run_tests():
     result = runner.run(suite)
     
     return 0 if result.wasSuccessful() else 1
+
+
+
+
+class TestV220Improvements(unittest.TestCase):
+    """Tests for v2.2.0 linear algebra, dtype, and predicate fixes."""
+
+    def test_nullspace_wide_tall_square_zero_and_complex(self):
+        # Wide 2x4 matrix (rank 2 -> nullity 2)
+        wide = Matrix([[1, 2, 3, 4], [0, 1, 2, 3]])
+        ns = wide.nullspace()
+        self.assertEqual(len(ns), 4 - wide.rank())
+        for v in ns:
+            np.testing.assert_array_almost_equal(wide.multiply(v).data, np.zeros(2), decimal=10)
+
+        # Tall 3x2 full-column-rank matrix -> nullity 0
+        tall = Matrix([[1, 0], [0, 1], [1, 1]])
+        self.assertEqual(len(tall.nullspace()), 0)
+
+        # Zero 2x3 matrix -> nullity 3
+        zero = Matrix.zeros(2, 3)
+        self.assertEqual(len(zero.nullspace()), 3)
+
+        # Complex rank-1 matrix -> A @ v == 0
+        cm = Matrix([[1, 1j], [1j, -1]])
+        cns = cm.nullspace()
+        self.assertEqual(len(cns), 1)
+        np.testing.assert_array_almost_equal(cm.multiply(cns[0]).data, np.zeros(2), decimal=10)
+
+    def test_columnspace_rank_deficient_and_zero_leading_columns(self):
+        # Zero first column: colspace spanned by [1, 2]
+        m1 = Matrix([[0, 1], [0, 2]])
+        cs1 = m1.columnspace()
+        self.assertEqual(len(cs1), 1)
+        expected = Vector([1, 2]).normalize()
+        self.assertAlmostEqual(abs(cs1[0].dot(expected)), 1.0, places=10)
+
+        # Dependent leading columns: [[1, 2, 0], [1, 2, 0], [0, 0, 1]] (rank 2)
+        m2 = Matrix([[1, 2, 0], [1, 2, 0], [0, 0, 1]])
+        cs2 = m2.columnspace()
+        self.assertEqual(len(cs2), 2)
+        # Every column of m2 must lie in span(cs2)
+        basis = np.column_stack([v.data for v in cs2])
+        for j in range(m2.shape[1]):
+            col = m2.data[:, j]
+            proj = basis @ (basis.conj().T @ col)
+            np.testing.assert_array_almost_equal(proj, col, decimal=10)
+
+    def test_complex_unitary_and_hermitian_positive_definite(self):
+        inv_s2 = 1.0 / np.sqrt(2.0)
+        U = Matrix([[inv_s2, 1j * inv_s2], [1j * inv_s2, inv_s2]])
+        self.assertTrue(U.is_orthogonal())
+
+        H_pd = Matrix([[2, 1 + 1j], [1 - 1j, 3]])
+        self.assertTrue(H_pd.is_hermitian())
+        self.assertTrue(H_pd.is_positive_definite())
+
+        non_hermitian = Matrix([[2, 1 + 1j], [1 + 1j, 3]])
+        self.assertFalse(non_hermitian.is_positive_definite())
+
+        # Symbolic predicates run without deprecation warnings
+        S_sym = Matrix([[1, 2], [2, 1]], symbolic=True)
+        self.assertTrue(S_sym.is_symmetric())
+        self.assertTrue(S_sym.is_hermitian())
+        I_sym = Matrix.identity(2, symbolic=True)
+        self.assertTrue(I_sym.is_orthogonal())
+
+    def test_real_float64_dtype_preservation_and_complex_promotion(self):
+        v_real = Vector([1, 2, 3])
+        self.assertEqual(v_real.data.dtype, np.float64)
+        self.assertNotIn("j", str(v_real))
+
+        m_real = Matrix([[1, 2], [3, 4]])
+        self.assertEqual(m_real.data.dtype, np.float64)
+        self.assertNotIn("j", str(m_real))
+
+        # Scaling real vector by complex scalar promotes cleanly
+        v_comp = v_real.scale(1j)
+        self.assertEqual(v_comp.data.dtype, np.complex128)
+
+        # Symbolic constant -> numerical preserves float64
+        v_num = Vector([1, 2], symbolic=True).to_numerical()
+        self.assertEqual(v_num.data.dtype, np.float64)
+        m_num = Matrix([[1, 2], [3, 4]], symbolic=True).to_numerical()
+        self.assertEqual(m_num.data.dtype, np.float64)
 
 
 if __name__ == '__main__':

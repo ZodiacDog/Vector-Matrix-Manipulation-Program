@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vecmatrix"
-version = "2.1.0"
+version = "2.2.0"
 description = "Vector and matrix operations in Python (NumPy/SymPy), Rust, and SCRAWL."
 readme = "README.md"
 license = "MIT"

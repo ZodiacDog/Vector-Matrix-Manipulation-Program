@@ -20,7 +20,7 @@ pub use symbolic::SymExpr;
 pub use utilities::{gram_schmidt, matrix_exp, matrix_log, matrix_power, tensor_product};
 pub use vector::{NormOrder, Scalar, Vector, VectorData};
 
-pub const VERSION: &str = "2.1.0";
+pub const VERSION: &str = "2.2.0";
 
 #[cfg(test)]
 mod tests {

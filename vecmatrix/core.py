@@ -15,7 +15,7 @@ Features:
 
 Author: Michael L. McKnight (ML), ML Innovations Research Lab
 Contributor: Korg (AI assistant, Grok Bot)
-Version: 2.1.0
+Version: 2.2.0
 License: MIT
 """
 
@@ -31,6 +31,14 @@ import threading
 NumericType = Union[int, float, complex]
 VectorData = Union[List[NumericType], np.ndarray, sp.Matrix]
 MatrixData = Union[List[List[NumericType]], np.ndarray, sp.Matrix]
+
+
+def _to_numeric_array(data: Any) -> np.ndarray:
+    """Convert numeric input to float64 when real, or complex128 when genuinely complex."""
+    arr = np.asarray(data)
+    if np.iscomplexobj(arr):
+        return arr.astype(np.complex128)
+    return arr.astype(np.float64)
 
 
 class VecMatrixError(Exception):
@@ -119,10 +127,10 @@ class Vector:
             self.data = sp.Matrix(data)
             self.mode = 'symbolic'
         else:
-            self.data = np.array(data, dtype=np.complex128)
+            self.data = _to_numeric_array(data)
             self.mode = 'numerical'
         
-        self.shape = self.data.shape if self.mode == 'symbolic' else self.data.shape
+        self.shape = self.data.shape
     
     @staticmethod
     def _validate_data(data: Any) -> bool:
@@ -240,7 +248,9 @@ class Vector:
         """Compute angle between two vectors (in radians)"""
         cos_angle = self.dot(other) / (self.norm() * other.norm())
         if self.mode == 'numerical':
-            return np.arccos(np.clip(cos_angle, -1.0, 1.0))
+            if np.iscomplexobj(cos_angle) and abs(np.imag(cos_angle)) < 1e-12:
+                cos_angle = float(np.real(cos_angle))
+            return float(np.arccos(np.clip(cos_angle, -1.0, 1.0))) if not np.iscomplexobj(cos_angle) else np.arccos(cos_angle)
         else:
             return sp.acos(cos_angle)
     
@@ -269,7 +279,11 @@ class Vector:
             return self
         try:
             # Try to convert symbolic to numerical
-            data = np.array([complex(x) for x in self.data], dtype=np.complex128)
+            vals = [complex(x) for x in self.data]
+            if all(abs(v.imag) == 0 for v in vals):
+                data = np.array([v.real for v in vals], dtype=np.float64)
+            else:
+                data = np.array(vals, dtype=np.complex128)
             return Vector(data, symbolic=False)
         except (TypeError, ValueError) as e:
             raise ValueError(f"Cannot convert symbolic vector to numerical: {e}")
@@ -330,7 +344,7 @@ class Matrix:
             self.data = sp.Matrix(data)
             self.mode = 'symbolic'
         else:
-            self.data = np.array(data, dtype=np.complex128)
+            self.data = _to_numeric_array(data)
             self.mode = 'numerical'
         
         self.shape = self.data.shape
@@ -570,20 +584,21 @@ class Matrix:
             Q, R = self.data.QRdecomposition()
             return Matrix(Q, symbolic=True), Matrix(R, symbolic=True)
     
-    def lu(self) -> Tuple['Matrix', 'Matrix']:
+    def lu(self) -> Tuple['Matrix', 'Matrix', 'Matrix']:
         """
-        Compute LU decomposition: A = L * U
+        Compute pivoted LU decomposition: A = P * L * U
         
         Returns:
-            (L, U) where L is lower triangular and U is upper triangular
+            (P, L, U) where P is a permutation matrix, L is unit lower triangular,
+            and U is upper triangular, satisfying A = P @ L @ U.
         """
         if self.mode == 'numerical':
             P, L, U = linalg.lu(self.data)
-            # Return L and U (P is permutation matrix)
-            return Matrix(L), Matrix(U)
+            return Matrix(P), Matrix(L), Matrix(U)
         else:
-            L, U, _ = self.data.LUdecomposition()
-            return Matrix(L, symbolic=True), Matrix(U, symbolic=True)
+            L, U, perm = self.data.LUdecomposition()
+            P = sp.eye(self.shape[0]).permute_cols(perm)
+            return Matrix(P, symbolic=True), Matrix(L, symbolic=True), Matrix(U, symbolic=True)
     
     def cholesky(self) -> 'Matrix':
         """
@@ -664,13 +679,16 @@ class Matrix:
         Compute the nullspace (kernel) of the matrix.
         
         Returns:
-            List of basis vectors for the nullspace
+            List of basis vectors for the nullspace (dimension n - rank(A)).
         """
         if self.mode == 'numerical':
-            # Use SVD to find nullspace
-            _, s, Vh = linalg.svd(self.data)
-            null_mask = s < 1e-10
-            null_space = Vh[null_mask, :]
+            m, n = self.shape
+            _, s, Vh = linalg.svd(self.data, full_matrices=True)
+            s_max = float(s[0]) if len(s) > 0 else 0.0
+            tol = max(s_max * max(m, n) * 1e-12, 1e-10)
+            r = int(np.sum(s > tol))
+            # Columns of V = Vh.conj().T beyond rank r span ker(A)
+            null_space = Vh[r:, :].conj()
             return [Vector(v, symbolic=False) for v in null_space]
         else:
             ns = self.data.nullspace()
@@ -678,15 +696,18 @@ class Matrix:
     
     def columnspace(self) -> List[Vector]:
         """
-        Compute basis vectors for the column space.
+        Compute orthonormal basis vectors for the column space.
         
         Returns:
-            List of basis vectors
+            List of basis vectors (dimension rank(A)).
         """
         if self.mode == 'numerical':
-            Q, _ = linalg.qr(self.data)
-            r = self.rank()
-            return [Vector(Q[:, i], symbolic=False) for i in range(r)]
+            m, n = self.shape
+            U, s, _ = linalg.svd(self.data, full_matrices=False)
+            s_max = float(s[0]) if len(s) > 0 else 0.0
+            tol = max(s_max * max(m, n) * 1e-12, 1e-10)
+            r = int(np.sum(s > tol))
+            return [Vector(U[:, i], symbolic=False) for i in range(r)]
         else:
             cs = self.data.columnspace()
             return [Vector(v, symbolic=True) for v in cs]
@@ -721,33 +742,33 @@ class Matrix:
         if not self.is_square():
             return False
         if self.mode == 'numerical':
-            return np.allclose(self.data, self.data.T, atol=tol)
+            return bool(np.allclose(self.data, self.data.T, atol=tol))
         else:
-            return (self.data - self.data.T).is_zero
+            return bool(sp.simplify(self.data - self.data.T).is_zero_matrix)
     
     def is_hermitian(self, tol: float = 1e-10) -> bool:
         """Check if matrix is Hermitian (self-adjoint)"""
         if not self.is_square():
             return False
         if self.mode == 'numerical':
-            return np.allclose(self.data, self.data.T.conj(), atol=tol)
+            return bool(np.allclose(self.data, self.data.T.conj(), atol=tol))
         else:
-            return (self.data - self.data.H).is_zero
+            return bool(sp.simplify(self.data - self.data.H).is_zero_matrix)
     
     def is_orthogonal(self, tol: float = 1e-10) -> bool:
-        """Check if matrix is orthogonal (Q†Q = I)"""
+        """Check if matrix is orthogonal / unitary (Q†Q = I)"""
         if not self.is_square():
             return False
         if self.mode == 'numerical':
-            prod = self.data.T @ self.data
-            return np.allclose(prod, np.eye(self.shape[0]), atol=tol)
+            prod = self.data.conj().T @ self.data
+            return bool(np.allclose(prod, np.eye(self.shape[0]), atol=tol))
         else:
-            prod = self.data.T * self.data
-            return (prod - sp.eye(self.shape[0])).is_zero
+            prod = self.data.H * self.data
+            return bool(sp.simplify(prod - sp.eye(self.shape[0])).is_zero_matrix)
     
     def is_positive_definite(self) -> bool:
-        """Check if matrix is positive definite"""
-        if not self.is_square() or not self.is_symmetric():
+        """Check if matrix is Hermitian positive definite"""
+        if not self.is_square() or not self.is_hermitian():
             return False
         if self.mode == 'numerical':
             try:
@@ -756,7 +777,7 @@ class Matrix:
             except np.linalg.LinAlgError:
                 return False
         else:
-            return self.data.is_positive_definite
+            return bool(self.data.is_positive_definite)
     
     def frobenius_norm(self) -> Union[float, sp.Expr]:
         """Compute Frobenius norm"""
@@ -777,7 +798,11 @@ class Matrix:
             return self
         try:
             rows, cols = self.shape
-            data = [[complex(self.data[i, j]) for j in range(cols)] for i in range(rows)]
+            vals = [[complex(self.data[i, j]) for j in range(cols)] for i in range(rows)]
+            if all(abs(v.imag) == 0 for row in vals for v in row):
+                data = np.array([[v.real for v in row] for row in vals], dtype=np.float64)
+            else:
+                data = np.array(vals, dtype=np.complex128)
             return Matrix(data, symbolic=False)
         except (TypeError, ValueError) as e:
             raise ValueError(f"Cannot convert symbolic matrix to numerical: {e}")

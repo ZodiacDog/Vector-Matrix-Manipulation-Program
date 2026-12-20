@@ -511,31 +511,54 @@ impl Matrix {
         ))
     }
 
-    // 13. lu
-    pub fn lu(&self) -> VmResult<(Matrix, Matrix)> {
+    // 13. lu -> (P, L, U) satisfying A = P * L * U
+    pub fn lu(&self) -> VmResult<(Matrix, Matrix, Matrix)> {
         match &self.data {
             MatrixData::Numerical(_) => {
-                let (_, l, u, _) = self.lu_pivoted_num()?;
-                Ok((l, u))
+                let (perm, l, u, _) = self.lu_pivoted_num()?;
+                let m = self.rows;
+                let mut p_data = vec![C64::ZERO; m * m];
+                for i in 0..m {
+                    p_data[perm[i] * m + i] = C64::ONE;
+                }
+                let p = Matrix { rows: m, cols: m, data: MatrixData::Numerical(p_data) };
+                Ok((p, l, u))
             }
             MatrixData::Symbolic(a) => {
                 if !self.is_square() {
                     return Err(VecMatrixError::DimensionError("Symbolic LU requires square matrix".into()));
                 }
                 let n = self.rows;
+                let mut work = a.clone();
+                let mut perm: Vec<usize> = (0..n).collect();
                 let mut l = vec![SymExpr::zero(); n * n];
                 let mut u = vec![SymExpr::zero(); n * n];
                 for i in 0..n {
+                    // Swap with a later row if pivot is symbolically zero
+                    if work[i * n + i].is_zero() {
+                        for r in (i + 1)..n {
+                            if !work[r * n + i].is_zero() {
+                                perm.swap(i, r);
+                                for c in 0..n {
+                                    work.swap(i * n + c, r * n + c);
+                                }
+                                for c in 0..i {
+                                    l.swap(i * n + c, r * n + c);
+                                }
+                                break;
+                            }
+                        }
+                    }
                     l[i * n + i] = SymExpr::one();
                     for j in i..n {
-                        let mut s = a[i * n + j].clone();
+                        let mut s = work[i * n + j].clone();
                         for k in 0..i {
                             s = SymExpr::sub(s, SymExpr::mul(l[i * n + k].clone(), u[k * n + j].clone()));
                         }
-                        u[i * n + j] = s.simplify();
+                        u[i * n + j] = s.expand().simplify();
                     }
                     for j in (i + 1)..n {
-                        let mut s = a[j * n + i].clone();
+                        let mut s = work[j * n + i].clone();
                         for k in 0..i {
                             s = SymExpr::sub(s, SymExpr::mul(l[j * n + k].clone(), u[k * n + i].clone()));
                         }
@@ -545,7 +568,12 @@ impl Matrix {
                         l[j * n + i] = SymExpr::div(s, u[i * n + i].clone()).simplify();
                     }
                 }
+                let mut p_data = vec![SymExpr::zero(); n * n];
+                for i in 0..n {
+                    p_data[perm[i] * n + i] = SymExpr::one();
+                }
                 Ok((
+                    Matrix { rows: n, cols: n, data: MatrixData::Symbolic(p_data) },
                     Matrix { rows: n, cols: n, data: MatrixData::Symbolic(l) },
                     Matrix { rows: n, cols: n, data: MatrixData::Symbolic(u) },
                 ))
@@ -1410,9 +1438,11 @@ impl Matrix {
                     let pm = Matrix { rows: n, cols: n, data: MatrixData::Numerical(padded) };
                     pm.svd()?
                 };
+                let s_max = s.first().copied().unwrap_or(0.0);
+                let tol = (s_max * (m.max(n) as f64) * 1e-12).max(1e-10);
                 let mut basis = Vec::new();
                 for i in 0..n {
-                    if i >= s.len() || s[i] < 1e-10 {
+                    if i >= s.len() || s[i] <= tol {
                         let row: Vec<C64> = (0..n).map(|j| vh.get_num(i, j).conj()).collect();
                         basis.push(Vector { data: VectorData::Numerical(row) });
                     }
@@ -1600,12 +1630,12 @@ impl Matrix {
         }
     }
 
-    // 31. is_orthogonal
+    // 31. is_orthogonal (orthogonal / unitary: Q^H * Q = I)
     pub fn is_orthogonal(&self, tol: f64) -> bool {
         if !self.is_square() {
             return false;
         }
-        let prod = match self.transpose().matmul(self) {
+        let prod = match self.adjoint().matmul(self) {
             Ok(p) => p,
             Err(_) => return false,
         };
@@ -1636,9 +1666,9 @@ impl Matrix {
         }
     }
 
-    // 32. is_positive_definite
+    // 32. is_positive_definite (Hermitian positive definite)
     pub fn is_positive_definite(&self) -> bool {
-        if !self.is_square() || !self.is_symmetric(1e-10) {
+        if !self.is_square() || !self.is_hermitian(1e-10) {
             return false;
         }
         match &self.data {

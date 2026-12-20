@@ -138,6 +138,38 @@ class TestPythonRustParity:
         rhs = [1, 2, 2]
         assert np.allclose(_to_complex_vec(_rust_json("matrix", "lstsq", json.dumps(over), json.dumps(rhs))), Matrix(over).lstsq(Vector(rhs)).data)
 
+
+    def test_lu_nullspace_columnspace_and_complex_parity(self):
+        # LU returns [P, L, U] with P @ L @ U == A
+        a = [[0, 1], [2, 3]]
+        rs_lu = _rust_json("matrix", "lu", json.dumps(a))
+        assert len(rs_lu) == 3
+        p_rs, l_rs, u_rs = _to_complex_mat(rs_lu[0]), _to_complex_mat(rs_lu[1]), _to_complex_mat(rs_lu[2])
+        assert np.allclose(p_rs @ l_rs @ u_rs, np.array(a))
+
+        p_py, l_py, u_py = Matrix(a).lu()
+        assert np.allclose(p_py.data @ l_py.data @ u_py.data, np.array(a))
+
+        # Wide 2x4 nullspace parity (both have nullity 2 and A @ v == 0)
+        wide = [[1, 2, 3, 4], [0, 1, 2, 3]]
+        rs_ns = _rust_json("matrix", "nullspace", json.dumps(wide))
+        py_ns = Matrix(wide).nullspace()
+        assert len(rs_ns) == len(py_ns) == 2
+        for v in rs_ns:
+            assert np.allclose(np.array(wide) @ _to_complex_vec(v), np.zeros(2))
+
+        # Zero leading column columnspace parity
+        zcol = [[0, 1], [0, 2]]
+        rs_cs = _rust_json("matrix", "columnspace", json.dumps(zcol))
+        py_cs = Matrix(zcol).columnspace()
+        assert len(rs_cs) == len(py_cs) == 1
+        assert np.isclose(abs(np.vdot(_to_complex_vec(rs_cs[0]), py_cs[0].data)), 1.0)
+
+        # Complex Hermitian positive definite parity
+        hpd = [[2, "1+1j"], ["1-1j", 3]]
+        assert _rust_json("matrix", "is_positive_definite", json.dumps(hpd)) is True
+        assert Matrix([[2, 1 + 1j], [1 - 1j, 3]]).is_positive_definite() is True
+
     def test_matrix_symbolic_parity(self):
         rs = _rust_json("matrix", "det", "[[a,b],[c,d]]", "--symbolic")
         py = str(Matrix([["a", "b"], ["c", "d"]], symbolic=True).det())

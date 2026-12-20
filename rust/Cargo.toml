@@ -1,6 +1,6 @@
 [package]
 name = "vecmatrix-rs"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2021"
 authors = ["Michael L. McKnight (ML), ML Innovations Research Lab <ml.innovations.research.lab@gmail.com>"]
 license = "MIT"

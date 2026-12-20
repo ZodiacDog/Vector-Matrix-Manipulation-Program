@@ -1,6 +1,6 @@
 # VecMatrix Quick Start Guide
 
-Version: 2.1.0  
+Version: 2.2.0  
 Created by **Michael L. McKnight (ML)**, ML Innovations Research Lab.  
 Contributor: **Korg** (AI assistant, Grok Bot).
 
@@ -103,6 +103,7 @@ Vector-Matrix-Manipulation-Program/
 ├── scrawl/                  # SCRAWL (ROSETTA v1.4.0) programs, .syn frames, CLI
 ├── tests/
 │   ├── test_vecmatrix.py
+│   ├── test_api_server.py
 │   └── test_cross_language_parity.py
 ├── examples.py
 ├── pyproject.toml

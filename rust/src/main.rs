@@ -23,6 +23,7 @@ enum CliResult {
     VectorList(Vec<Vector>),
     ScalarList(Vec<Scalar>),
     MatrixPair(Matrix, Matrix),
+    MatrixTriple(Matrix, Matrix, Matrix),
     Svd(Matrix, Vec<f64>, Matrix),
     Eigen(Vec<Scalar>, Matrix),
 }
@@ -172,6 +173,7 @@ fn format_result(res: &CliResult, fmt: &str, prec: usize) -> String {
             CliResult::VectorList(vs) => JsonValue::Array(vs.iter().map(vector_to_json).collect()),
             CliResult::ScalarList(ss) => JsonValue::Array(ss.iter().map(scalar_to_json).collect()),
             CliResult::MatrixPair(a, b) => JsonValue::Array(vec![matrix_to_json(a), matrix_to_json(b)]),
+            CliResult::MatrixTriple(a, b, c) => JsonValue::Array(vec![matrix_to_json(a), matrix_to_json(b), matrix_to_json(c)]),
             CliResult::Svd(u, s, vh) => JsonValue::Array(vec![
                 matrix_to_json(u),
                 JsonValue::Array(s.iter().map(|&v| JsonValue::Number(v)).collect()),
@@ -250,6 +252,12 @@ fn format_result(res: &CliResult, fmt: &str, prec: usize) -> String {
             "Part 1:\n{}\n\nPart 2:\n{}",
             format_result(&CliResult::Matrix(a.clone()), "pretty", prec),
             format_result(&CliResult::Matrix(b.clone()), "pretty", prec)
+        ),
+        CliResult::MatrixTriple(a, b, c) => format!(
+            "Part 1:\n{}\n\nPart 2:\n{}\n\nPart 3:\n{}",
+            format_result(&CliResult::Matrix(a.clone()), "pretty", prec),
+            format_result(&CliResult::Matrix(b.clone()), "pretty", prec),
+            format_result(&CliResult::Matrix(c.clone()), "pretty", prec)
         ),
         CliResult::Svd(u, s, vh) => {
             let sv: Vec<String> = s.iter().map(|x| format!("{:.*}", prec, x)).collect();
@@ -373,8 +381,8 @@ fn run_cli() -> VmResult<String> {
                 CliResult::MatrixPair(q, r)
             }
             "lu" => {
-                let (l, u) = json_to_matrix(&parsed[0], symbolic)?.lu()?;
-                CliResult::MatrixPair(l, u)
+                let (p, l, u) = json_to_matrix(&parsed[0], symbolic)?.lu()?;
+                CliResult::MatrixTriple(p, l, u)
             }
             "cholesky" => CliResult::Matrix(json_to_matrix(&parsed[0], symbolic)?.cholesky()?),
             "nullspace" => CliResult::VectorList(json_to_matrix(&parsed[0], symbolic)?.nullspace()?),

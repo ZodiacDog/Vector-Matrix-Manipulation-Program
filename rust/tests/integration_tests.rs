@@ -204,3 +204,114 @@ fn test_matrix_power_negative_and_zero() {
         }
     }
 }
+
+#[test]
+fn test_lu_returns_p_l_u_with_exact_reconstruction() {
+    for mat in [
+        vec![vec![1.0, 2.0], vec![3.0, 4.0]],
+        vec![vec![0.0, 1.0], vec![2.0, 3.0]],
+        vec![vec![0.0, 2.0, 1.0], vec![1.0, 3.0, 2.0], vec![2.0, 1.0, 4.0]],
+    ] {
+        let a = Matrix::from_reals(mat).unwrap();
+        let (p, l, u) = a.lu().unwrap();
+        let rec = p.matmul(&l).unwrap().matmul(&u).unwrap();
+        for i in 0..a.rows {
+            for j in 0..a.cols {
+                assert!(approx(rec.get_num(i, j), a.get_num(i, j), 1e-11));
+            }
+        }
+    }
+    // Symbolic LU with pivot swap
+    let s = Matrix::from_symbolic(vec![
+        vec![SymExpr::num(0.0), SymExpr::num(1.0)],
+        vec![SymExpr::num(2.0), SymExpr::num(3.0)],
+    ])
+    .unwrap();
+    let (ps, ls, us) = s.lu().unwrap();
+    let recs = ps.matmul(&ls).unwrap().matmul(&us).unwrap();
+    assert_eq!(recs.to_numerical().unwrap(), s.to_numerical().unwrap());
+}
+
+#[test]
+fn test_nullspace_wide_zero_and_columnspace_rank_deficient() {
+    // Wide 2x4 matrix of rank 2 -> nullity = 2
+    let wide = Matrix::from_reals(vec![
+        vec![1.0, 2.0, 3.0, 4.0],
+        vec![0.0, 1.0, 2.0, 3.0],
+    ])
+    .unwrap();
+    let ns = wide.nullspace().unwrap();
+    assert_eq!(ns.len(), 2);
+    for v in &ns {
+        match wide.multiply(MultiplyArg::Vector(v)).unwrap() {
+            MultiplyOutput::Vector(av) => match av.norm(NormOrder::L2).unwrap() {
+                Scalar::Num(c) => assert!(c.abs() < 1e-10),
+                _ => panic!(),
+            },
+            _ => panic!(),
+        }
+    }
+
+    // Zero 2x3 matrix -> nullity = 3, columnspace = 0
+    let z = Matrix::zeros(2, 3, false).unwrap();
+    assert_eq!(z.nullspace().unwrap().len(), 3);
+    assert_eq!(z.columnspace().unwrap().len(), 0);
+
+    // Zero first column [[0, 1], [0, 2]] -> columnspace spanned by [1, 2]
+    let zcol = Matrix::from_reals(vec![vec![0.0, 1.0], vec![0.0, 2.0]]).unwrap();
+    let cs = zcol.columnspace().unwrap();
+    assert_eq!(cs.len(), 1);
+    let expected = Vector::from_reals(vec![1.0, 2.0]).unwrap().normalize().unwrap();
+    let dot = match cs[0].dot(&expected).unwrap() {
+        Scalar::Num(c) => c.abs(),
+        _ => panic!(),
+    };
+    assert!((dot - 1.0).abs() < 1e-10);
+}
+
+#[test]
+fn test_complex_unitary_and_hermitian_positive_definite() {
+    // Complex unitary matrix: (1/sqrt(2)) * [[1, i], [i, 1]]
+    let inv_s2 = 1.0 / 2.0_f64.sqrt();
+    let u = Matrix::from_complex(
+        2,
+        2,
+        vec![
+            C64::new(inv_s2, 0.0),
+            C64::new(0.0, inv_s2),
+            C64::new(0.0, inv_s2),
+            C64::new(inv_s2, 0.0),
+        ],
+    )
+    .unwrap();
+    assert!(u.is_orthogonal(1e-10));
+
+    // Complex Hermitian positive-definite matrix: [[2, 1+i], [1-i, 3]] (det = 6 - 2 = 4 > 0)
+    let hpd = Matrix::from_complex(
+        2,
+        2,
+        vec![
+            C64::new(2.0, 0.0),
+            C64::new(1.0, 1.0),
+            C64::new(1.0, -1.0),
+            C64::new(3.0, 0.0),
+        ],
+    )
+    .unwrap();
+    assert!(hpd.is_hermitian(1e-10));
+    assert!(hpd.is_positive_definite());
+
+    // Non-Hermitian complex matrix must not be positive definite
+    let non_h = Matrix::from_complex(
+        2,
+        2,
+        vec![
+            C64::new(2.0, 0.0),
+            C64::new(1.0, 1.0),
+            C64::new(1.0, 1.0),
+            C64::new(3.0, 0.0),
+        ],
+    )
+    .unwrap();
+    assert!(!non_h.is_positive_definite());
+}

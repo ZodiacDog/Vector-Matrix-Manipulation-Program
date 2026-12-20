@@ -1,18 +1,18 @@
 # VecMatrix — Vector & Matrix Manipulation Library
 
-[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://github.com/ZodiacDog/Vector-Matrix-Manipulation-Program)
+[![Version](https://img.shields.io/badge/version-2.2.0-blue.svg)](https://github.com/ZodiacDog/Vector-Matrix-Manipulation-Program)
 [![Python](https://img.shields.io/badge/python-3.8+-green.svg)](https://www.python.org/)
 [![Rust](https://img.shields.io/badge/rust-1.70+-orange.svg)](rust/)
 [![SCRAWL](https://img.shields.io/badge/SCRAWL-ROSETTA%20v1.4.0-purple.svg)](scrawl/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A vector and matrix library in **Python** (NumPy/SciPy/SymPy), **Rust** (zero external dependencies), and **SCRAWL** (ROSETTA v1.4.0), implementing 50 unique public operations with library, CLI, and HTTP interfaces.
+A vector and matrix library in **Python** (NumPy/SciPy/SymPy) and **Rust** (zero external dependencies) implementing all 50 unique public operations, plus a **SCRAWL** (ROSETTA v1.4.0) edition implementing the subset supported by the SCRAWL v1.4.0 runtime, with library, CLI, and HTTP interfaces.
 
 ## Editions
 
 | Edition | Location | Coverage & Notes |
 |---|---|---|
-| **Python** | `vecmatrix/` | All 50 unique public operations (14 `Vector` methods, 36 `Matrix` methods, 5 utilities). Numerical mode (NumPy/SciPy, complex128) and symbolic mode (SymPy), plus CLI and HTTP API server. |
+| **Python** | `vecmatrix/` | All 50 unique public operations (14 `Vector` methods, 36 `Matrix` methods, 5 utilities). Numerical mode (NumPy/SciPy, float64 for real inputs with automatic promotion to complex128) and symbolic mode (SymPy), plus CLI and HTTP API server. |
 | **Rust** | `rust/` | All 50 unique public operations in pure Rust (zero external dependencies): double-precision complex numerical mode, symbolic expression engine (`SymExpr`), and equivalent `vecmatrix-rs` CLI. Symbolic `pseudoinverse`, `svd`, `lstsq`, `condition_number`, `matrix_log` (matching Python), symbolic `matrix_exp`, symbolic `eigenvectors`, and general symbolic `n ≥ 3` `eigenvalues` return `NotImplementedError`. |
 | **SCRAWL** | `scrawl/` | 13 verified ROSETTA v1.4.0 programs and compiled SYNAPSE (`.syn`) frames executing natively on the [SCRAWL-v1.1](https://github.com/ZodiacDog/SCRAWL-v1.1) `rosetta` v1.4.0 VM (3D integer vector ops, 2×2 integer matrix ops, and native `TR` tensor-register pipeline). See [`scrawl/README.md`](scrawl/README.md) for the exact capability matrix and SCRAWL v1.4.0 ISA limits. |
 
@@ -60,12 +60,12 @@ import sympy as sp
 
 v1 = Vector([1, 2, 3])
 v2 = Vector([4, 5, 6])
-print(v1.dot(v2))          # (32+0j)
-print(v1.cross(v2))        # [-3.+0.j  6.+0.j -3.+0.j]
+print(v1.dot(v2))          # 32.0
+print(v1.cross(v2))        # [-3.  6. -3.]
 
 A = Matrix([[1, 2], [3, 4]])
 print(A.det())             # -2.0
-print(A.solve(Vector([5, 11])))  # [1.+0.j 2.+0.j]
+print(A.solve(Vector([5, 11])))  # [1. 2.]
 
 a, b, c, d = sp.symbols("a b c d")
 M = Matrix([[a, b], [c, d]], symbolic=True)
@@ -147,7 +147,8 @@ Vector-Matrix-Manipulation-Program/
 │   ├── cli.py
 │   └── README.md
 ├── tests/
-│   ├── test_vecmatrix.py              # 61 Python unit tests
+│   ├── test_vecmatrix.py              # 65 Python unit tests
+│   ├── test_api_server.py             # HTTP API & limit tests
 │   └── test_cross_language_parity.py  # Python vs Rust vs SCRAWL parity tests
 ├── examples.py
 ├── pyproject.toml

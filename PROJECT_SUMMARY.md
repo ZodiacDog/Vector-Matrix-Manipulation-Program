@@ -1,8 +1,8 @@
-# VecMatrix v2.1.0 — Project Summary
+# VecMatrix v2.2.0 — Project Summary
 
 ## Overview
 
-**VecMatrix** is a vector and matrix manipulation library providing numerical and symbolic linear algebra operations across **Python** (`vecmatrix/`), **Rust** (`rust/`), and **SCRAWL** (`scrawl/`, ROSETTA v1.4.0). It exposes 50 unique public operations and includes library, CLI, and HTTP interfaces.
+**VecMatrix** is a vector and matrix manipulation library providing all 50 unique public linear algebra operations in **Python** (`vecmatrix/`) and **Rust** (`rust/`), plus a **SCRAWL** (`scrawl/`, ROSETTA v1.4.0) edition implementing the subset natively supported by the SCRAWL v1.4.0 runtime. It includes library, CLI, and HTTP interfaces.
 
 ## Editions & Scope
 
@@ -10,13 +10,13 @@
    - Built on NumPy, SciPy, and SymPy.
    - 14 `Vector` methods, 36 `Matrix` methods, and 5 utility functions (50 unique public names).
    - Interfaces: Python package (`vecmatrix`), CLI (`vecmatrix/cli.py`), and HTTP server (`vecmatrix/api_server.py`).
-   - Verified by 61 unit tests in `tests/test_vecmatrix.py`.
+   - Verified by 65 unit tests in `tests/test_vecmatrix.py` and 4 HTTP API/limit tests in `tests/test_api_server.py`.
 
 2. **Rust (`rust/`)**
    - Pure Rust crate (`vecmatrix-rs`) with zero external dependencies.
    - Implements all 50 unique public operations in numerical mode (double-precision complex) plus a symbolic expression engine (`SymExpr`) and equivalent CLI (`vecmatrix-rs`).
    - Honest symbolic limitations: symbolic `pseudoinverse`, `svd`, `lstsq`, `condition_number`, and `matrix_log` return `NotImplementedError` (matching Python); symbolic `matrix_exp`, symbolic `eigenvectors`, and general `n ≥ 3` symbolic `eigenvalues` also return `NotImplementedError`.
-   - Verified by 12 Rust unit/integration tests (`cargo test`) and cross-language parity tests against Python.
+   - Verified by 15 Rust unit/integration tests (`cargo test`) and cross-language parity tests against Python.
 
 3. **SCRAWL (`scrawl/`)**
    - 13 ROSETTA v1.4.0 programs in `scrawl/programs/` compiled to byte-identical round-trip SYNAPSE frames in `scrawl/frames/`.
@@ -56,7 +56,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs:
 
 ---
 
-**Version**: 2.1.0  
+**Version**: 2.2.0  
 **Author**: Michael L. McKnight (ML), ML Innovations Research Lab  
 **Contributor**: Korg (AI assistant, Grok Bot)  
 **Contact**: ml.innovations.research.lab@gmail.com  

@@ -16,7 +16,7 @@ Examples:
 
 Author: Michael L. McKnight (ML), ML Innovations Research Lab
 Contributor: Korg (AI assistant, Grok Bot)
-Version: 2.1.0
+Version: 2.2.0
 """
 
 import sys
