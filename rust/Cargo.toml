@@ -1,0 +1,16 @@
+[package]
+name = "vecmatrix-rs"
+version = "2.1.0"
+edition = "2021"
+authors = ["Michael L. McKnight (ML), ML Innovations Research Lab <ml.innovations.research.lab@gmail.com>"]
+license = "MIT"
+description = "Rust edition of VecMatrix: numerical and symbolic vector/matrix operations with zero external dependencies."
+repository = "https://github.com/ZodiacDog/Vector-Matrix-Manipulation-Program"
+
+[lib]
+name = "vecmatrix_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vecmatrix-rs"
+path = "src/main.rs"
