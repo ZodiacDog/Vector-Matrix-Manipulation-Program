@@ -454,3 +454,10 @@ MIT License - see LICENSE file for details
 
 **VecMatrix** - The ultimate vector and matrix manipulation library for Python.
 Built for researchers, engineers, and developers who demand excellence.
+
+---
+
+## Credits
+
+Created by **Michael L. McKnight (ML)**, ML Innovations Research Lab.  
+Contributor: **Korg** (AI assistant, Grok Bot). See [AUTHORS.md](AUTHORS.md).
