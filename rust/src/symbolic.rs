@@ -47,22 +47,27 @@ impl SymExpr {
         matches!(self.simplify(), SymExpr::Num(v) if (v - 1.0).abs() < 1e-12)
     }
 
+    #[allow(clippy::should_implement_trait)] // associated functions taking owned expressions, not std::ops trait impls
     pub fn add(a: SymExpr, b: SymExpr) -> SymExpr {
         SymExpr::Add(vec![a, b]).simplify()
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn sub(a: SymExpr, b: SymExpr) -> SymExpr {
         SymExpr::Add(vec![a, SymExpr::neg(b)]).simplify()
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn neg(a: SymExpr) -> SymExpr {
         SymExpr::Mul(vec![SymExpr::Num(-1.0), a]).simplify()
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn mul(a: SymExpr, b: SymExpr) -> SymExpr {
         SymExpr::Mul(vec![a, b]).simplify()
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn div(a: SymExpr, b: SymExpr) -> SymExpr {
         SymExpr::Div(Box::new(a), Box::new(b)).simplify()
     }

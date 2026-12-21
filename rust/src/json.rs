@@ -33,7 +33,7 @@ impl JsonValue {
                 out.push('"');
                 for ch in s.chars() {
                     match ch {
-                        '"' => out.push_str("\""),
+                        '"' => out.push('"'),
                         '\\' => out.push_str("\\\\"),
                         '\n' => out.push_str("\\n"),
                         '\r' => out.push_str("\\r"),

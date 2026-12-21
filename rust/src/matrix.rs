@@ -1000,9 +1000,9 @@ impl Matrix {
         for i in 0..self.cols {
             for j in 0..self.rows {
                 let mut sum = C64::ZERO;
-                for p in 0..k {
-                    if s[p] > tol.max(1e-14) {
-                        sum += v.get_num(i, p) * (uh.get_num(p, j) / s[p]);
+                for (p, &sp) in s.iter().enumerate().take(k) {
+                    if sp > tol.max(1e-14) {
+                        sum += v.get_num(i, p) * (uh.get_num(p, j) / sp);
                     }
                 }
                 out[i * self.rows + j] = sum;
@@ -1033,8 +1033,8 @@ impl Matrix {
                         let mut y = vec![C64::ZERO; n];
                         for i in 0..n {
                             let mut s = bvals[perm[i]];
-                            for j in 0..i {
-                                s -= l.get_num(i, j) * y[j];
+                            for (j, &yj) in y.iter().enumerate().take(i) {
+                                s -= l.get_num(i, j) * yj;
                             }
                             y[i] = s;
                         }
@@ -1048,8 +1048,8 @@ impl Matrix {
                                 ));
                             }
                             let mut s = y[i];
-                            for j in (i + 1)..n {
-                                s -= u.get_num(i, j) * x[j];
+                            for (j, &xj) in x.iter().enumerate().skip(i + 1) {
+                                s -= u.get_num(i, j) * xj;
                             }
                             x[i] = s / diag;
                         }
@@ -1399,9 +1399,9 @@ impl Matrix {
             // Last row of Vh conjugated is the right singular vector for smallest singular value
             let mut v = vec![C64::ZERO; n];
             let mut norm_sq = 0.0;
-            for j in 0..n {
+            for (j, slot) in v.iter_mut().enumerate() {
                 let val = vh.get_num(n - 1, j).conj();
-                v[j] = val;
+                *slot = val;
                 norm_sq += val.norm_sq();
             }
             let norm = norm_sq.sqrt();

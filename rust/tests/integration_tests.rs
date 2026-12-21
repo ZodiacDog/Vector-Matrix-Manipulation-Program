@@ -147,8 +147,8 @@ fn test_non_hermitian_complex_eigenvalues_and_cond() {
     let (ev, vecs) = m.eigenvectors().unwrap();
     assert_eq!(ev.len(), 3);
     // Verify A * v_j == lambda_j * v_j
-    for j in 0..3 {
-        let lam = match ev[j] { Scalar::Num(c) => c, _ => panic!() };
+    for (j, evj) in ev.iter().enumerate() {
+        let lam = match evj { Scalar::Num(c) => *c, _ => panic!() };
         let vj = Vector::from_complex((0..3).map(|i| vecs.get_num(i, j)).collect()).unwrap();
         let av = match m.multiply(MultiplyArg::Vector(&vj)).unwrap() {
             MultiplyOutput::Vector(v) => v,
